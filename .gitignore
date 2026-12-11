@@ -24,3 +24,7 @@ build/
 # Temporary sandboxes
 /tmp/
 aegis_sandboxes/
+backend/.venv/
+.venv/
+__pycache__/
+*.pyc
