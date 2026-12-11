@@ -1,0 +1,65 @@
+services:
+  demo-service:
+    build:
+      context: ./demo-service
+      dockerfile: Dockerfile
+    container_name: aegis-demo-service
+    ports:
+      - "8001:8001"
+    labels:
+      aegis.monitor: "true"
+      aegis.service: "demo-service"
+      aegis.repo_url: "/repos/demo-service"
+      aegis.workdir: "/app"
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: aegis-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./demo-service:/repos/demo-service:ro
+      - aegis_sandboxes:/tmp/aegis_sandboxes
+    environment:
+      DRY_RUN: ${DRY_RUN:-true}
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0.1}
+      LLM_FALLBACK_TO_HEURISTIC: ${LLM_FALLBACK_TO_HEURISTIC:-true}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_REPO: ${GITHUB_REPO:-}
+      GITHUB_BASE_BRANCH: ${GITHUB_BASE_BRANCH:-main}
+      DOCKER_MONITOR_LABEL: ${DOCKER_MONITOR_LABEL:-aegis.monitor=true}
+      WATCHER_COOLDOWN_SECONDS: ${WATCHER_COOLDOWN_SECONDS:-60}
+      LOG_BUFFER_SIZE: ${LOG_BUFFER_SIZE:-100}
+      SANDBOX_BASE_DIR: /tmp/aegis_sandboxes
+      SANDBOX_CPU_QUOTA: ${SANDBOX_CPU_QUOTA:-50000}
+      SANDBOX_MEM_LIMIT: ${SANDBOX_MEM_LIMIT:-512m}
+      DEMO_SERVICE_CONTAINER_NAME: aegis-demo-service
+      DEMO_SERVICE_URL: http://demo-service:8001
+      DEMO_REPO_PATH: /repos/demo-service
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173
+    depends_on:
+      - demo-service
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: aegis-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  aegis_sandboxes:

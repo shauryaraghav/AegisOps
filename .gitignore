@@ -1,0 +1,26 @@
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Node & Frontend build artifacts
+node_modules/
+dist/
+build/
+.vite/
+
+# Environment & secrets
+.env
+.env.local
+
+# Logs & local databases
+*.log
+*.db
+*.sqlite*
+
+# Temporary sandboxes
+/tmp/
+aegis_sandboxes/
